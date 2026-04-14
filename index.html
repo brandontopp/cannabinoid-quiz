@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Cannabinoid</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: transparent;
+  }
+
+  :root {
+    --green: #1B3A2F;
+    --gold: #C8A951;
+    --white: #FFFFFF;
+    --soft-bg: #F5F2EC;
+    --pink: #F2D4D0;
+    --lavender: #DDD6F0;
+    --sage: #C8DACC;
+    --peach: #F5DEC8;
+    --sky: #C8DCF0;
+    --mint: #C8EAE0;
+    --radius: 12px;
+  }
+
+  .widget-wrap {
+    background: var(--soft-bg);
+    border-radius: 20px;
+    padding: 32px 24px 28px;
+    max-width: 600px;
+    margin: 0 auto;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  .widget-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .widget-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .widget-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .widget-sub {
+    font-size: 13px;
+    color: #6B7B74;
+    line-height: 1.5;
+  }
+
+  /* Mood selector grid */
+  .mood-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .mood-btn {
+    background: var(--white);
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    padding: 14px 8px 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s ease;
+    outline: none;
+  }
+
+  .mood-btn:hover {
+    border-color: var(--green);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(27,58,47,0.12);
+  }
+
+  .mood-btn.active {
+    border-color: var(--green);
+    background: var(--green);
+  }
+
+  .mood-btn.active .mood-emoji {
+    transform: scale(1.15);
+  }
+
+  .mood-btn.active .mood-label {
+    color: var(--white);
+  }
+
+  .mood-emoji {
+    font-size: 26px;
+    display: block;
+    margin-bottom: 5px;
+    transition: transform 0.18s ease;
+    line-height: 1;
+  }
+
+  .mood-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+  }
+
+  /* Result card */
+  .result-card {
+    border-radius: 16px;
+    padding: 22px 20px 18px;
+    position: relative;
+    overflow: hidden;
+    animation: cardIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+    display: none;
+  }
+
+  .result-card.visible {
+    display: block;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    pointer-events: none;
+  }
+
+  .result-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.4);
+    border-radius: 20px;
+    padding: 3px 10px;
+    margin-bottom: 10px;
+    color: var(--green);
+  }
+
+  .result-name {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--green);
+    line-height: 1.1;
+    margin-bottom: 2px;
+  }
+
+  .result-full {
+    font-size: 12px;
+    color: #5a6e66;
+    font-weight: 600;
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+
+  .result-desc {
+    font-size: 14px;
+    color: #2d4a3e;
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .result-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .result-pill {
+    background: rgba(27,58,47,0.1);
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 11px;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .result-psycho {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(27,58,47,0.15);
+    color: var(--green);
+    letter-spacing: 0.05em;
+  }
+
+  /* CTA button */
+  .result-cta {
+    display: inline-block;
+    margin-top: 18px;
+    background: var(--green);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 11px 22px;
+    border-radius: 50px;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .result-cta:hover {
+    opacity: 0.85;
+    transform: translateY(-1px);
+  }
+
+  /* Prompt text */
+  .prompt-text {
+    text-align: center;
+    font-size: 13px;
+    color: #8a9e96;
+    padding: 18px 0 4px;
+    font-style: italic;
+  }
+
+  @media (max-width: 400px) {
+    .mood-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .mood-btn {
+      padding: 11px 4px 9px;
+    }
+    .mood-emoji {
+      font-size: 22px;
+    }
+    .mood-label {
+      font-size: 10px;
+    }
+    .widget-title {
+      font-size: 19px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="widget-wrap">
+  <div class="widget-header">
+    <div class="widget-eyebrow">Mood × Cannabinoids</div>
+    <div class="widget-title">Find Your Cannabinoid</div>
+    <div class="widget-sub">Pick what you're looking for — we'll match you to the right cannabinoid.</div>
+  </div>
+
+  <div class="mood-grid" id="moodGrid">
+    <button class="mood-btn" data-mood="relax" aria-label="Relax">
+      <span class="mood-emoji">🛋️</span>
+      <span class="mood-label">Relax</span>
+    </button>
+    <button class="mood-btn" data-mood="sleep" aria-label="Sleep">
+      <span class="mood-emoji">🌙</span>
+      <span class="mood-label">Sleep</span>
+    </button>
+    <button class="mood-btn" data-mood="euphoria" aria-label="Euphoria">
+      <span class="mood-emoji">✨</span>
+      <span class="mood-label">Euphoria</span>
+    </button>
+    <button class="mood-btn" data-mood="uplift" aria-label="Uplift">
+      <span class="mood-emoji">🌤️</span>
+      <span class="mood-label">Uplift</span>
+    </button>
+    <button class="mood-btn" data-mood="chill" aria-label="Chill">
+      <span class="mood-emoji">🌿</span>
+      <span class="mood-label">Chill</span>
+    </button>
+    <button class="mood-btn" data-mood="focus" aria-label="Focus">
+      <span class="mood-emoji">🎯</span>
+      <span class="mood-label">Focus</span>
+    </button>
+  </div>
+
+  <div id="resultCard" class="result-card"></div>
+  <div id="promptText" class="prompt-text">Tap a mood above to get matched ↑</div>
+</div>
+
+<script>
+  var cannabinoids = {
+    relax: {
+      tag: "Your Match",
+      name: "CBD",
+      full: "Cannabidiol",
+      desc: "CBD is your go-to for winding down without any psychoactive effects. It works with your body's endocannabinoid system to bring on a calm, easygoing feeling — great for a movie night or an early bedtime.",
+      effects: ["Calming", "Non-psychoactive", "Easy onset"],
+      psycho: "Non-psychoactive",
+      color: "#DDD6F0",
+      url: "https://mood.com/shop/product-mood?filter=soothing",
+      ctaLabel: "Shop Soothing Products"
+    },
+    sleep: {
+      tag: "Your Match",
+      name: "CBN",
+      full: "Cannabinol",
+      desc: "CBN is the cannabinoid you want in your corner when it's time to fully unwind for the night. Known for its deeply relaxing, sedating qualities, it's a star ingredient in PM-focused products.",
+      effects: ["Deeply relaxing", "PM use", "Sedating"],
+      psycho: "Mildly psychoactive",
+      color: "#C8DCF0",
+      url: "https://mood.com/shop/product-mood?filter=sleepy",
+      ctaLabel: "Shop Sleepy Products"
+    },
+    euphoria: {
+      tag: "Your Match",
+      name: "THC",
+      full: "Tetrahydrocannabinol",
+      desc: "THC is the primary psychoactive compound in cannabis — the classic choice for euphoria, mood elevation, and an enhanced sense of well-being. Delta-9 is the most potent form; Delta-8 offers a gentler experience.",
+      effects: ["Euphoric", "Mood-boosting", "Psychoactive"],
+      psycho: "Psychoactive",
+      color: "#C8DACC",
+      url: "https://mood.com/shop/product-mood?filter=classic",
+      ctaLabel: "Shop Classic Products"
+    },
+    uplift: {
+      tag: "Your Match",
+      name: "CBC",
+      full: "Cannabichromene",
+      desc: "CBC is a non-psychoactive cannabinoid with a knack for an uplifting mood boost. It works alongside other cannabinoids in the evening to bring on a calm, feel-good state without tipping into a full psychoactive experience.",
+      effects: ["Mood uplift", "Calming", "Evening use"],
+      psycho: "Non-psychoactive",
+      color: "#F2D4D0",
+      url: "https://mood.com/shop/product-mood?filter=happy",
+      ctaLabel: "Shop Happy Products"
+    },
+    chill: {
+      tag: "Your Match",
+      name: "CBG",
+      full: "Cannabigerol",
+      desc: "Called the \"mother of all cannabinoids,\" CBG is the chemical precursor to THC and CBD. On its own, it brings a calm, relaxed feeling — comparable to CBD — making it a solid choice for a mellow, low-key experience.",
+      effects: ["Calm", "Relaxing", "Non-psychoactive"],
+      psycho: "Non-psychoactive",
+      color: "#C8EAE0",
+      url: "https://mood.com/shop/product-mood?filter=chill",
+      ctaLabel: "Shop Chill Products"
+    },
+    focus: {
+      tag: "Your Match",
+      name: "THCV",
+      full: "Tetrahydrocannabivarin",
+      desc: "THCV delivers mild psychoactive effects and is known for being a lighter, more clear-headed option. It brings a noticeable lift without the heavy sedation of other cannabinoids — and it's famous for keeping appetite in check.",
+      effects: ["Mild psychoactive", "Clear-headed", "Appetite control"],
+      psycho: "Mildly psychoactive",
+      color: "#F5DEC8",
+      url: "https://mood.com/shop/product-mood?filter=focused",
+      ctaLabel: "Shop Focused Products"
+    }
+  };
+
+  var grid = document.getElementById('moodGrid');
+  var resultCard = document.getElementById('resultCard');
+  var promptText = document.getElementById('promptText');
+  var activeBtn = null;
+
+  grid.addEventListener('click', function(e) {
+    var btn = e.target.closest('.mood-btn');
+    if (!btn) return;
+
+    var mood = btn.getAttribute('data-mood');
+    var data = cannabinoids[mood];
+    if (!data) return;
+
+    // Toggle off if same button clicked again
+    if (activeBtn === btn) {
+      btn.classList.remove('active');
+      resultCard.classList.remove('visible');
+      resultCard.innerHTML = '';
+      promptText.style.display = '';
+      activeBtn = null;
+      return;
+    }
+
+    // Deactivate previous
+    if (activeBtn) activeBtn.classList.remove('active');
+    btn.classList.add('active');
+    activeBtn = btn;
+
+    // Render result
+    promptText.style.display = 'none';
+    resultCard.classList.remove('visible');
+
+    // Slight delay to re-trigger animation
+    setTimeout(function() {
+      resultCard.innerHTML =
+        '<div class="result-tag">' + data.tag + '</div>' +
+        '<div class="result-psycho">' + data.psycho + '</div>' +
+        '<div class="result-name">' + data.name + '</div>' +
+        '<div class="result-full">' + data.full + '</div>' +
+        '<div class="result-desc">' + data.desc + '</div>' +
+        '<div class="result-pills">' +
+          data.effects.map(function(e) {
+            return '<span class="result-pill">' + e + '</span>';
+          }).join('') +
+        '</div>' +
+        '<a class="result-cta" href="' + data.url + '" target="_blank" rel="noopener">' + data.ctaLabel + ' →</a>';
+
+      resultCard.style.background = data.color;
+      resultCard.classList.add('visible');
+    }, 60);
+  });
+</script>
+
+</body>
+</html>
